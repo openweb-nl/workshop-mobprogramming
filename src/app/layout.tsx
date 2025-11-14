@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import React from "react";
+import Link from "next/link";
+import ThemeToggle from "../components/ThemeToggle";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,10 +25,56 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // SSR-safe initial theme setter to avoid flash of wrong theme
+  // Reads user preference from localStorage if present, else falls back to media query
+  const initTheme = `(() => {
+    try {
+      const ls = typeof localStorage !== 'undefined' ? localStorage.getItem('theme') : null;
+      const el = document.documentElement;
+      // Default to dark mode. Only switch to light if user explicitly chose it.
+      if (ls === 'light') {
+        el.classList.remove('dark');
+      } else {
+        el.classList.add('dark');
+      }
+    } catch {}
+  })();`;
   return (
-    <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        {children}
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: initTheme }} />
+      </head>
+      <body className={`${geistSans.variable} ${geistMono.variable} bg-background text-foreground min-h-screen leading-relaxed`}>
+        {/* Skip link for keyboard users */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 rounded-md bg-primary px-3 py-2 text-background shadow-sm"
+        >
+          Skip to content
+        </a>
+        <header className="border-b border-border">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <nav className="flex items-center gap-4 text-sm">
+              <Link href="/" className="rounded px-1 focus:outline-none focus-visible:ring-2 ring-primary hover:underline">Home</Link>
+              <Link href="/events" className="rounded px-1 focus:outline-none focus-visible:ring-2 ring-primary hover:underline">Events</Link>
+            </nav>
+            <ThemeToggle />
+          </div>
+        </header>
+        <main id="main" role="main" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+          {children}
+        </main>
+        <footer className="mt-8 border-t border-border">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 text-sm text-foreground/70 flex items-center justify-between">
+            <p className="m-0">© {new Date().getFullYear()} Mob Meetups</p>
+            <nav aria-label="Footer">
+              <ul className="m-0 flex list-none gap-4 p-0">
+                <li><Link href="/events" className="hover:underline focus:outline-none focus-visible:ring-2 ring-primary rounded px-1">Browse events</Link></li>
+                <li><a href="#top" className="hover:underline focus:outline-none focus-visible:ring-2 ring-primary rounded px-1">Back to top</a></li>
+              </ul>
+            </nav>
+          </div>
+        </footer>
       </body>
     </html>
   );

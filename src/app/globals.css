@@ -1,13 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Semantic color variables for light/dark themes (modern, colorful, flat) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Light theme (2025 modern, slightly colorful) */
+  --color-bg: #F7F7FA;       /* near-white with a subtle cool tint */
+  --color-fg: #0F172A;       /* slate-900 */
+  --color-muted: #E5E7EB;    /* gray-200 for subtle surfaces */
+  --color-border: #E2E8F0;   /* slate-200 for dividers */
+  --color-primary: #6366F1;  /* indigo-500 as primary brand */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.dark {
+  /* Dark theme tuned for contrast and vibrancy */
+  --color-bg: #0B1020;       /* deep navy */
+  --color-fg: #F8FAFC;       /* slate-50 */
+  --color-muted: #334155;    /* slate-700 for muted surfaces */
+  --color-border: #1F2937;   /* gray-800 for dividers */
+  --color-primary: #A78BFA;  /* violet-400 for a lively accent in dark */
 }
 
 html,
@@ -17,8 +28,7 @@ body {
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
+  /* Tailwind classes below will apply bg/text via CSS vars */
   font-family: Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
